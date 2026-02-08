@@ -1,0 +1,110 @@
+﻿using System.Text.RegularExpressions;
+
+namespace Domain
+{
+    public class PersonEntity
+    {
+        public Guid Id { get; private set; }
+        public string Code { get; private set; } = string.Empty;
+        public string FirstName { get; private set; } = string.Empty;
+        public string LastName { get; private set; } = string.Empty;
+        public string Email { get; private set; } = string.Empty;
+        public string PhoneNumber { get; private set; } = string.Empty;
+
+        public string FullName => $"{FirstName} {LastName}";
+
+        public PersonEntity(string code, string firstName, string lastName, string email, string phoneNumber)
+        {
+            validateCode(code);
+            validateFirstName(firstName);
+            validateLastName(lastName);
+            validateEmail(email);
+            validatePhoneNumber(phoneNumber);
+
+            Id = Guid.NewGuid();
+            Code = code.Trim().ToUpper();
+            FirstName = firstName.Trim();
+            LastName = lastName.Trim();
+            Email = email.Trim().ToLower();
+            PhoneNumber = phoneNumber.Trim();
+        }
+
+        public void UpdatePersonalInfo(string firstName, string lastName, string email, string phoneNumber)
+        {
+            validateFirstName(firstName);
+            validateLastName(lastName);
+            validateEmail(email);
+            validatePhoneNumber(phoneNumber);
+
+            FirstName = firstName.Trim();
+            LastName = lastName.Trim();
+            Email = email.Trim();
+            PhoneNumber = phoneNumber.Trim();
+
+        }
+
+        private void validateCode(string code)
+        {
+            if ( string.IsNullOrWhiteSpace(code) )
+                throw new ArgumentException("El código no puede ser vacio.", nameof(code));
+
+            if (code.Trim().Length < 3)
+                throw new ArgumentException("El código debe tener almenos 3 caracteres.", nameof(code));
+            
+            if (code.Trim().Length > 20)
+                throw new ArgumentException("El código no puede exceder los 20 caracteres.", nameof(code));
+        }
+
+        private void validateFirstName(string firstName)
+        {
+            if ( string.IsNullOrWhiteSpace(firstName) )
+                throw new ArgumentException("El nombre no puede estar vacio.", nameof(firstName));
+
+            if (firstName.Trim().Length < 2)
+                throw new ArgumentException("El nombre debe tener almenos 2 caracteres.", nameof(firstName));
+
+            if (firstName.Trim().Length > 50)
+                throw new ArgumentException("El nombre no puede exceder los 50 caracteres.", nameof(firstName));
+        }
+
+        private void validateLastName(string lastName)
+        {
+            if (string.IsNullOrWhiteSpace(lastName))
+                throw new ArgumentException("El apellido no puede estar vacio.", nameof(lastName));
+
+            if (lastName.Trim().Length < 2)
+                throw new ArgumentException("El apellido debe tener almenos 2 caracteres.", nameof(lastName));
+
+            if (lastName.Trim().Length > 50)
+                throw new ArgumentException("El apellido no puede exceder los 50 caracteres.", nameof(lastName));
+        }
+
+        private void validateEmail(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                throw new ArgumentException("E correo electrónico no puede estar vacio.",nameof(email));
+
+            if (email.Length > 100)
+                throw new ArgumentException("El correo electrónico no pude superar los 100 caracteres.", nameof(email));
+
+            var emailPattern = @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$";
+
+            if ( !Regex.IsMatch(email, emailPattern) )
+            {
+                throw new ArgumentException("El formato del correo electrónico es invalido.", nameof(email));
+            }
+        }
+
+        private void validatePhoneNumber(string phoneNumber)
+        {
+            if (string.IsNullOrWhiteSpace(phoneNumber))
+                throw new ArgumentException("El número de teléfono no puede estar vacio.", nameof(phoneNumber));
+
+            if (phoneNumber.Trim().Length < 7)
+                throw new ArgumentException("El número de teléfono debe tener almenos 7 caracteres.", nameof(phoneNumber));
+
+            if (phoneNumber.Trim().Length > 15)
+                throw new ArgumentException("El número de teléfono no puede exceder los 15 caracteres.", nameof(phoneNumber));
+        }
+    }
+}
